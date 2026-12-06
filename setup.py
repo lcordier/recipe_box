@@ -14,7 +14,7 @@ def readme():
 
 setup(
     name='recipe_box',
-    version='0.1.3',
+    version='0.1.4',
     py_modules=['recipe_box'],
     description='Utility to scrape recipes and put it in a local Zettelkasten.',
     long_description=readme(),
@@ -34,7 +34,7 @@ setup(
     author_email='lcordier@gmail.com',
     license='MIT',
     install_requires=[
-        'recipe-scrapers',
+        'recipe-scrapers>=15',
     ],
     entry_points={
         'console_scripts': [

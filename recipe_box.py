@@ -14,12 +14,12 @@ import sys
 
 try:
     import httpx
-    url_getter = httpx.Client(http2=True)
+    url_getter = httpx.Client(http2=True, follow_redirects=True)
 except ImportError:
     import requests
     url_getter = requests
 
-from recipe_scrapers import scrape_me, WebsiteNotImplementedError, SCRAPERS
+from recipe_scrapers import scrape_html, scrape_me, WebsiteNotImplementedError, SCRAPERS
 
 
 ROOT = '~/.config/recipe_box/'
@@ -84,6 +84,18 @@ def valid_filename(directory, filename=None, ascii=False):
         if return_path:
             return os.path.join(directory, filename)
         return filename
+
+
+def scrape(url, wild_mode=False):
+    """ Return a scraper for the recipe at a given URL.
+
+        In wild mode, sites recipe-scrapers does not know are read from their
+        schema.org recipe data (recipe-scrapers 15 dropped scrape_me's wild_mode).
+    """
+    if not wild_mode:
+        return scrape_me(url)
+    html = url_getter.get(url).text
+    return scrape_html(html, org_url=url, supported_only=False)
 
 
 def process_recipe(config, scraper, url, verbose=False):
@@ -175,7 +187,7 @@ def main():
     for url in args.url:
         if url:
             try:
-                scraper = scrape_me(url, wild_mode=wild_mode)
+                scraper = scrape(url, wild_mode=wild_mode)
             except WebsiteNotImplementedError:
                 print('No scraper defined for {url}'.format(url=url))
                 print('Try using the -w [wild-mode] option, your mileage may vary.')
